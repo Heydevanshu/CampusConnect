@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Profile | CampusConnect{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card p-4 text-center">
+            <h4 class="fw-bold mb-1">{{ user.name }}</h4>
+            <p class="text-muted mb-2">{{ user.enrollment_no }} • {{ user.branch }} ({{ user.year }} Yr)</p>
+            <div class="mb-3"><span class="badge bg-secondary text-uppercase">{{ user.role }}</span>
+            {% if user.total_upvotes >= 10 %}<span class="mentor-badge ms-1"><i class="bi bi-patch-check-fill"></i> Verified Campus Mentor</span>{% endif %}</div>
+            <div class="row border-top pt-3">
+                <div class="col-6"><h5 class="fw-bold mb-0">{{ user.posts|length }}</h5><small class="text-muted">Posts</small></div>
+                <div class="col-6"><h5 class="fw-bold text-primary mb-0">{{ user.total_upvotes }}</h5><small class="text-muted">Upvotes</small></div>
+            </div>
+        </div>
+        <div class="card p-3 mt-3"><h6 class="fw-bold mb-2">Notifications</h6>
+            {% for n in notifications %}<div class="border-bottom py-1 small">{{ n.message }}</div>{% else %}<p class="text-muted small mb-0">No notifications.</p>{% endfor %}
+        </div>
+    </div>
+    <div class="col-md-8"><h5 class="fw-bold mb-3">My Posts</h5>
+        {% for post in user.posts|reverse %}
+        <div class="card p-3 mb-3"><span class="badge bg-primary tag-badge w-auto">{{ post.tag }}</span><p class="mt-2 mb-1">{{ post.content }}</p><small class="text-muted">{{ post.likes|length }} Upvotes • {{ post.comments|length }} Comments</small></div>
+        {% else %}<div class="card p-4 text-center text-muted">No posts yet.</div>{% endfor %}
+    </div>
+</div>
+{% endblock %}

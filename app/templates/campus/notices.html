@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Notices | CampusConnect{% endblock %}
+{% block content %}
+<h4 class="fw-bold mb-3">Official Campus Notices</h4>
+{% for n in notices %}<div class="card p-4 mb-3 border-start border-primary border-4"><h5 class="fw-bold mb-1">{{ n.title }}</h5><small class="text-primary mb-2 d-block">By {{ n.author.name }} • {{ n.created_at.strftime('%d %b %Y') }}</small><p class="mb-0">{{ n.content }}</p></div>{% else %}<div class="card p-4 text-center text-muted">No notices yet.</div>{% endfor %}
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Register | CampusConnect{% endblock %}
+{% block content %}
+<div class="row justify-content-center mt-4"><div class="col-md-6"><div class="card p-4">
+    <h4 class="fw-bold text-primary mb-3">Join CampusConnect</h4>
+    <form method="POST">
+        <div class="mb-3"><label class="form-label">Full Name</label><input type="text" name="name" class="form-control" required></div>
+        <div class="mb-3"><label class="form-label">Enrollment Number</label><input type="text" name="enrollment_no" class="form-control" required></div>
+        <div class="row">
+            <div class="col-md-6 mb-3"><label class="form-label">Branch</label><select name="branch" class="form-select"><option value="CSE">CSE</option><option value="IT">IT</option><option value="ECE">ECE</option><option value="ME">ME</option><option value="CE">CE</option></select></div>
+            <div class="col-md-6 mb-3"><label class="form-label">Year</label><select name="year" class="form-select"><option value="1">1st Year</option><option value="2">2nd Year</option><option value="3" selected>3rd Year</option><option value="4">4th Year</option></select></div>
+        </div>
+        <div class="mb-3"><label class="form-label">Role</label><select name="role" class="form-select"><option value="student">Student</option><option value="faculty">Faculty</option></select></div>
+        <div class="mb-3"><label class="form-label">Password</label><input type="password" name="password" class="form-control" required></div>
+        <button type="submit" class="btn btn-primary w-100 fw-semibold">Register</button>
+    </form>
+    <p class="text-center mt-3 mb-0">Already registered? <a href="{{ url_for('auth.login') }}">Login</a></p>
+</div></div></div>
+{% endblock %}

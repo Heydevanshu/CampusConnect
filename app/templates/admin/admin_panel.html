@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Admin | CampusConnect{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-md-5"><div class="card p-4"><h5 class="fw-bold text-primary mb-3">Publish Notice</h5>
+        <form action="{{ url_for('admin.post_notice') }}" method="POST">
+            <div class="mb-2"><input type="text" name="title" class="form-control" placeholder="Notice Title" required></div>
+            <div class="mb-3"><textarea name="content" class="form-control" rows="4" placeholder="Details..." required></textarea></div>
+            <button class="btn btn-primary w-100">Publish Notice</button>
+        </form>
+    </div></div>
+    <div class="col-md-7"><div class="card p-4"><div class="d-flex justify-content-between mb-3"><h5 class="fw-bold mb-0">Moderate Posts</h5><span class="badge bg-dark">Users: {{ users_count }}</span></div>
+        {% for p in posts %}<div class="border-bottom py-2 d-flex justify-content-between"><span><strong>{{ p.author.name }}:</strong> {{ p.content[:55] }}...</span><form action="{{ url_for('admin.delete_post', post_id=p.id) }}" method="POST"><button class="btn btn-outline-danger btn-sm">Delete</button></form></div>{% else %}<p class="text-muted small">No posts.</p>{% endfor %}
+    </div></div>
+</div>
+{% endblock %}

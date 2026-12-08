@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Team Finder | CampusConnect{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-md-4"><div class="card p-4"><h5 class="fw-bold text-primary mb-3">Post Team Requirement</h5>
+        <form method="POST">
+            <div class="mb-2"><input type="text" name="title" class="form-control" placeholder="Hackathon / Project Title" required></div>
+            <div class="mb-2"><input type="text" name="skills_needed" class="form-control" placeholder="Skills Needed (Python, React)" required></div>
+            <div class="mb-3"><textarea name="description" class="form-control" rows="3" placeholder="Details..." required></textarea></div>
+            <button class="btn btn-primary w-100">Publish</button>
+        </form>
+    </div></div>
+    <div class="col-md-8"><h5 class="fw-bold mb-3">Open Teams</h5>
+        {% for tp in team_posts %}
+        <div class="card p-4 mb-3">
+            <div class="d-flex justify-content-between"><div><h5 class="fw-bold mb-0">{{ tp.title }}</h5><small class="text-muted">By {{ tp.author.name }}</small></div><span class="badge bg-warning text-dark">{{ tp.skills_needed }}</span></div>
+            <p class="mt-2">{{ tp.description }}</p>
+            {% if tp.user_id == current_user.id %}
+                <div class="bg-light p-2 rounded">{% for req in tp.requests %}<div class="d-flex justify-content-between py-1 border-bottom"><span><strong>{{ req.sender.name }}:</strong> {{ req.message }}</span>
+                {% if req.status == 'Pending' %}<div><form action="{{ url_for('teams.handle_request', req_id=req.id, action='Accepted') }}" method="POST" class="d-inline"><button class="btn btn-success btn-sm">Accept</button></form> <form action="{{ url_for('teams.handle_request', req_id=req.id, action='Rejected') }}" method="POST" class="d-inline"><button class="btn btn-danger btn-sm">Reject</button></form></div>{% else %}<span class="badge bg-secondary">{{ req.status }}</span>{% endif %}</div>{% else %}<small class="text-muted">No requests yet.</small>{% endfor %}</div>
+            {% else %}
+                <form action="{{ url_for('teams.send_request', team_id=tp.id) }}" method="POST" class="d-flex gap-2"><input type="text" name="message" class="form-control form-control-sm" placeholder="Your skills..." required><button class="btn btn-primary btn-sm">Request to Join</button></form>
+            {% endif %}
+        </div>
+        {% else %}<div class="card p-4 text-center text-muted">No teams posted yet.</div>{% endfor %}
+    </div>
+</div>
+{% endblock %}

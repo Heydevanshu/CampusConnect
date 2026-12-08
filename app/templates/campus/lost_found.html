@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Lost & Found | CampusConnect{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-md-4"><div class="card p-4"><h5 class="fw-bold text-primary mb-3">Report Item</h5>
+        <form method="POST">
+            <div class="mb-2"><input type="text" name="item_name" class="form-control" placeholder="Item Name" required></div>
+            <div class="mb-2"><select name="status" class="form-select"><option value="Lost">Lost</option><option value="Found">Found</option></select></div>
+            <div class="mb-2"><input type="text" name="location" class="form-control" placeholder="Location" required></div>
+            <div class="mb-3"><textarea name="description" class="form-control" rows="2" placeholder="Description & Contact" required></textarea></div>
+            <button class="btn btn-primary w-100">Submit</button>
+        </form>
+    </div></div>
+    <div class="col-md-8"><h5 class="fw-bold mb-3">Lost & Found Board</h5>
+        {% for item in items %}<div class="card p-3 mb-2">
+            <div class="d-flex justify-content-between"><h6 class="fw-bold mb-0">{{ item.item_name }}</h6><span class="badge {{ 'bg-danger' if item.status == 'Lost' else ('bg-warning text-dark' if item.status == 'Found' else 'bg-success') }}">{{ item.status }}</span></div>
+            <small class="text-muted">{{ item.location }} • By {{ item.reporter.name }}</small><p class="small my-1">{{ item.description }}</p>
+            {% if item.status != 'Resolved' and (item.user_id == current_user.id or current_user.role in ['admin', 'faculty']) %}<form action="{{ url_for('campus.resolve_item', item_id=item.id) }}" method="POST"><button class="btn btn-outline-success btn-sm">Mark Resolved</button></form>{% endif %}
+        </div>{% else %}<div class="card p-4 text-center text-muted">No items reported.</div>{% endfor %}
+    </div>
+</div>
+{% endblock %}
