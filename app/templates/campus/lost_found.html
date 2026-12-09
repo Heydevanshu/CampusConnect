@@ -16,7 +16,7 @@
             <div class="d-flex justify-content-between"><h6 class="fw-bold mb-0">{{ item.item_name }}</h6><span class="badge {{ 'bg-danger' if item.status == 'Lost' else ('bg-warning text-dark' if item.status == 'Found' else 'bg-success') }}">{{ item.status }}</span></div>
             <small class="text-muted">{{ item.location }} • By {{ item.reporter.name }}</small><p class="small my-1">{{ item.description }}</p>
             {% if item.status != 'Resolved' and (item.user_id == current_user.id or current_user.role in ['admin', 'faculty']) %}<form action="{{ url_for('campus.resolve_item', item_id=item.id) }}" method="POST"><button class="btn btn-outline-success btn-sm">Mark Resolved</button></form>{% endif %}
-        </div>{% else %}<div class="card p-4 text-center text-muted">No items reported.</div>{% endfor %}
+        </div>{% else %}<div class="card p-4 text-center text-muted">No items reported yet.</div>{% endfor %}
     </div>
 </div>
 {% endblock %}

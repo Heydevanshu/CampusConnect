@@ -19,7 +19,7 @@
                 <div class="bg-light p-2 rounded">{% for req in tp.requests %}<div class="d-flex justify-content-between py-1 border-bottom"><span><strong>{{ req.sender.name }}:</strong> {{ req.message }}</span>
                 {% if req.status == 'Pending' %}<div><form action="{{ url_for('teams.handle_request', req_id=req.id, action='Accepted') }}" method="POST" class="d-inline"><button class="btn btn-success btn-sm">Accept</button></form> <form action="{{ url_for('teams.handle_request', req_id=req.id, action='Rejected') }}" method="POST" class="d-inline"><button class="btn btn-danger btn-sm">Reject</button></form></div>{% else %}<span class="badge bg-secondary">{{ req.status }}</span>{% endif %}</div>{% else %}<small class="text-muted">No requests yet.</small>{% endfor %}</div>
             {% else %}
-                <form action="{{ url_for('teams.send_request', team_id=tp.id) }}" method="POST" class="d-flex gap-2"><input type="text" name="message" class="form-control form-control-sm" placeholder="Your skills..." required><button class="btn btn-primary btn-sm">Request to Join</button></form>
+                <form action="{{ url_for('teams.send_request', team_id=tp.id) }}" method="POST" class="d-flex gap-2"><input type="text" name="message" class="form-control form-control-sm" placeholder="Your skills and your details to connect" required><button class="btn btn-primary btn-sm">Request to Join</button></form>
             {% endif %}
         </div>
         {% else %}<div class="card p-4 text-center text-muted">No teams posted yet.</div>{% endfor %}

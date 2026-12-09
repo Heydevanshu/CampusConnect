@@ -9,7 +9,7 @@
                 <textarea name="content" class="form-control mb-3" rows="3" placeholder="Ask a doubt, share notes, or post an update..." required></textarea>
                 <div class="row g-2 align-items-center">
                     <div class="col-md-4"><select name="tag" class="form-select form-select-sm"><option value="#General">#General</option><option value="#Doubts">#Doubts</option><option value="#Notes">#Notes</option><option value="#Events">#Events</option><option value="#Confession">#Confession</option></select></div>
-                    <div class="col-md-4"><input type="file" name="image" class="form-control form-control-sm" accept="image/*"></div>
+                    <div class="col-md-4"><input type="file" name="image" class="form-control form-control-sm" accept="image/*,.pdf"></div>
                     <div class="col-md-4 d-flex justify-content-between align-items-center">
                         <div class="form-check form-switch mb-0"><input class="form-check-input" type="checkbox" name="is_anonymous" id="anon"><label class="form-check-label small" for="anon">Anonymous</label></div>
                         <button type="submit" class="btn btn-primary btn-sm px-3">Post</button>
@@ -17,20 +17,22 @@
                 </div>
             </form>
         </div>
+
         <div class="d-flex flex-wrap gap-2 mb-3">
             <a href="{{ url_for('feed.index') }}" class="btn btn-sm {{ 'btn-primary' if not active_tag else 'btn-outline-primary' }}">All</a>
             {% for t in ['#Doubts', '#Notes', '#Events', '#Confession', '#General'] %}
             <a href="{{ url_for('feed.index', tag=t) }}" class="btn btn-sm {{ 'btn-primary' if active_tag == t else 'btn-outline-primary' }}">{{ t }}</a>
             {% endfor %}
         </div>
+
         {% for post in posts %}
         <div class="card p-4 mb-3">
             <div class="d-flex justify-content-between mb-2">
-                <div>{% if post.is_anonymous %}<h6 class="fw-bold mb-0 text-secondary"><i class="bi bi-incognito"></i> Anonymous Student</h6>{% else %}<h6 class="fw-bold mb-0">{{ post.author.name }} {% if post.author.total_upvotes >= 10 %}<span class="mentor-badge">Campus Mentor</span>{% endif %}</h6><small class="text-muted">{{ post.author.branch }} • {{ post.author.year }} Yr</small>{% endif %}</div>
+                <div>{% if post.is_anonymous %}<h6 class="fw-bold mb-0 text-secondary"><i class="bi bi-incognito"></i> Anonymous Student</h6>{% else %}<h6 class="fw-bold mb-0">{{ post.author.name }}</h6><small class="text-muted">{{ post.author.branch }} • {{ post.author.year }} Yr</small>{% endif %}</div>
                 <span class="badge bg-info text-dark tag-badge">{{ post.tag }}</span>
             </div>
             <p class="mt-2 mb-3" style="white-space: pre-line;">{{ post.content }}</p>
-            {% if post.image_path %}<img src="{{ url_for('static', filename='uploads/' + post.image_path) }}" class="post-img mb-3">{% endif %}
+            {% if post.image_path %}{% if post.image_path.lower().endswith('.pdf') %}<div class="mb-3"><a href="{{ url_for('static', filename='uploads/' + post.image_path) }}" target="_blank" class="btn btn-outline-danger btn-sm"><i class="bi bi-file-earmark-pdf-fill"></i> View / Download Notes (PDF)</a></div>{% else %}<img src="{{ url_for('static', filename='uploads/' + post.image_path) }}" class="post-img mb-3">{% endif %}{% endif %}
             <div class="d-flex align-items-center gap-3 border-top pt-2">
                 <form action="{{ url_for('feed.like_post', post_id=post.id) }}" method="POST"><button class="btn btn-outline-primary btn-sm"><i class="bi bi-hand-thumbs-up-fill"></i> Upvote ({{ post.likes|length }})</button></form>
                 <span class="text-muted small">{{ post.comments|length }} Comments</span>
@@ -42,10 +44,49 @@
                 </form>
             </div>
         </div>
-        {% else %}<div class="card p-4 text-center text-muted">No posts yet.</div>{% endfor %}
+        {% else %}<div class="card p-4 text-center text-muted">No posts found for this filter.</div>{% endfor %}
     </div>
-    <div class="col-lg-4"><div class="card p-3"><h6 class="fw-bold text-primary mb-2">Top Campus Mentors</h6>
-        {% for m in mentors %}<div class="d-flex justify-content-between border-bottom py-2"><span class="small fw-semibold">{{ m.name }}</span><span class="badge bg-success">{{ m.total_upvotes }} Upvotes</span></div>{% else %}<p class="small text-muted mb-0">Earn 10+ upvotes to unlock Mentor badge!</p>{% endfor %}
-    </div></div>
+
+    <div class="col-lg-4">
+        <div class="card p-3 mb-3">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <h6 class="fw-bold mb-0">{{ current_user.name }}</h6>
+                    <small class="text-muted d-block">{{ current_user.enrollment_no }}</small>
+                    <small class="text-muted">{{ current_user.branch }} • {{ current_user.year }} Year</small>
+                </div>
+                <span class="badge {{ 'bg-danger' if current_user.role == 'admin' else 'bg-primary' }}">{{ current_user.role|capitalize }}</span>
+            </div>
+            <hr class="my-2">
+            <div class="row text-center g-2">
+                <div class="col-4">
+                    <div class="fw-bold text-primary">{{ stats.posts }}</div>
+                    <small class="text-muted" style="font-size: 0.75rem;">Posts</small>
+                </div>
+                <div class="col-4 border-start border-end">
+                    <div class="fw-bold text-success">{{ stats.teams }}</div>
+                    <small class="text-muted" style="font-size: 0.75rem;">Teams</small>
+                </div>
+                <div class="col-4">
+                    <div class="fw-bold text-warning">{{ stats.lost }}</div>
+                    <small class="text-muted" style="font-size: 0.75rem;">Open Items</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="card p-3 border-start border-4 border-primary">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="fw-bold text-primary mb-0"><i class="bi bi-megaphone-fill"></i> Latest Notice</h6>
+                <a href="{{ url_for('campus.notices') }}" class="small text-decoration-none">View All</a>
+            </div>
+            {% if latest_notice %}
+                <div class="fw-semibold small mb-1">{{ latest_notice.title }}</div>
+                {% set body = latest_notice.content if latest_notice.content is defined else latest_notice.description %}
+                <p class="small text-muted mb-0">{{ body[:130] }}{% if body|length > 130 %}...{% endif %}</p>
+            {% else %}
+                <p class="small text-muted mb-0">No official notices published yet.</p>
+            {% endif %}
+        </div>
+    </div>
 </div>
 {% endblock %}

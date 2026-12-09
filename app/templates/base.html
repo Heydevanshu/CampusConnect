@@ -21,6 +21,14 @@
                 <li class="nav-item"><a class="nav-link" href="{{ url_for('campus.notices') }}">Notices</a></li>
                 {% if current_user.role in ['admin', 'faculty'] %}<li class="nav-item"><a class="nav-link text-warning fw-semibold" href="{{ url_for('admin.panel') }}">Admin</a></li>{% endif %}
             </ul>
+            {% if current_user %}
+            <form action="{{ url_for('feed.global_search') }}" method="GET" class="d-flex me-3 my-2 my-lg-0" role="search">
+                <div class="input-group input-group-sm">
+                    <input type="text" name="q" value="{{ request.args.get('q', '') }}" class="form-control" placeholder="Search campus..." aria-label="Search" required>
+                    <button class="btn btn-light text-primary fw-bold" type="submit" title="Search"><i class="bi bi-search"></i></button>
+                </div>
+            </form>
+            {% endif %}
             <div class="d-flex gap-2">
                 <a href="{{ url_for('auth.profile') }}" class="btn btn-light btn-sm fw-semibold">{{ current_user.name }}</a>
                 <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-light btn-sm">Logout</a>

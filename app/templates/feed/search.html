@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Search: {{ q }} | CampusConnect{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0"><i class="bi bi-search text-primary"></i> Search Results for "<span class="text-primary">{{ q }}</span>"</h4>
+    <a href="{{ url_for('feed.index') }}" class="btn btn-outline-secondary btn-sm">Back to Feed</a>
+</div>
+
+{% set total = users|length + posts|length + teams|length + items|length + notices|length %}
+{% if total == 0 %}
+<div class="card p-5 text-center text-muted">
+    <h5>No results found for "{{ q }}"</h5>
+    <p class="mb-0">Try searching with another student name, enrollment number, skill, tag, or keyword.</p>
+</div>
+{% endif %}
+
+{% if users %}
+<h6 class="fw-bold text-uppercase text-muted mb-2">Students ({{ users|length }})</h6>
+<div class="row g-3 mb-4">
+    {% for u in users %}
+    <div class="col-md-4"><div class="card p-3">
+        <div class="fw-bold">{{ u.name }} <span class="badge bg-secondary">{{ u.role|capitalize }}</span></div>
+        <small class="text-muted">{% if u.id == current_user.id %}{{ u.enrollment_no }} • {% endif %}{{ u.branch }} ({{ u.year }} Yr)</small>
+    </div></div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if posts %}
+<h6 class="fw-bold text-uppercase text-muted mb-2">Campus Posts ({{ posts|length }})</h6>
+{% for p in posts %}
+<div class="card p-3 mb-2">
+    <div class="d-flex justify-content-between">
+        <strong>{% if p.is_anonymous %}<i class="bi bi-incognito"></i> Anonymous Student{% else %}{{ p.author.name }}{% endif %}</strong>
+        <span class="badge bg-info text-dark">{{ p.tag }}</span>
+    </div>
+    <p class="mb-1 mt-1">{{ p.content }}</p>
+    <a href="{{ url_for('feed.index', q=q) }}" class="small text-decoration-none">Open in Feed &rarr;</a>
+</div>
+{% endfor %}
+<div class="mb-4"></div>
+{% endif %}
+
+{% if teams %}
+<h6 class="fw-bold text-uppercase text-muted mb-2">Team Finder ({{ teams|length }})</h6>
+{% for t in teams %}
+<div class="card p-3 mb-2">
+    <div class="d-flex justify-content-between"><strong>{{ t.title }}</strong><span class="badge bg-primary">{{ t.skills_needed }}</span></div>
+    <p class="small mb-1 mt-1">{{ t.description }}</p>
+    <small class="text-muted">Posted by {{ t.author.name }} • <a href="/teams" class="text-decoration-none">Go to Team Finder &rarr;</a></small>
+</div>
+{% endfor %}
+<div class="mb-4"></div>
+{% endif %}
+
+{% if items %}
+<h6 class="fw-bold text-uppercase text-muted mb-2">Lost & Found ({{ items|length }})</h6>
+{% for item in items %}
+<div class="card p-3 mb-2">
+    <div class="d-flex justify-content-between"><strong>{{ item.item_name }}</strong><span class="badge bg-warning text-dark">{{ item.status }}</span></div>
+    <small class="text-muted">{{ item.location }} • By {{ item.reporter.name }}</small>
+    <p class="small mb-1 mt-1">{{ item.description }}</p>
+    <a href="{{ url_for('campus.lost_found', q=q) }}" class="small text-decoration-none">Open in Lost & Found &rarr;</a>
+</div>
+{% endfor %}
+<div class="mb-4"></div>
+{% endif %}
+
+{% if notices %}
+<h6 class="fw-bold text-uppercase text-muted mb-2">Official Notices ({{ notices|length }})</h6>
+{% for n in notices %}
+<div class="card p-3 mb-2 border-start border-4 border-primary">
+    <strong>{{ n.title }}</strong>
+    <p class="small mb-1 mt-1">{{ n.content if n.content is defined else n.description }}</p>
+    <a href="{{ url_for('campus.notices') }}" class="small text-decoration-none">View Notice Board &rarr;</a>
+</div>
+{% endfor %}
+{% endif %}
+{% endblock %}

@@ -6,7 +6,7 @@ from werkzeug.utils import secure_filename
 from app.extensions import db
 from app.models.user import User
 
-ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "gif", "webp"}
+ALLOWED_EXTENSIONS = {"pdf", "png", "jpg", "jpeg", "gif", "webp"}
 
 def get_current_user():
     uid = session.get("user_id")

@@ -1,3 +1,4 @@
+import re
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session
 from werkzeug.security import generate_password_hash, check_password_hash
 from app.extensions import db
@@ -11,6 +12,9 @@ def register():
     if request.method == "POST":
         name = request.form.get("name", "").strip()
         enrollment_no = request.form.get("enrollment_no", "").strip().upper()
+        if not re.match(r'^0301[A-Z]{2}\d{2}(1\d{3}|3D\d{2})$', enrollment_no.upper()):
+            flash('Access Restricted: Only valid Rewa Engineering College (0301) enrollment numbers can register.', 'danger')
+            return redirect(request.url)
         branch = request.form.get("branch", "").strip()
         year = request.form.get("year", 1)
         password = request.form.get("password", "")
